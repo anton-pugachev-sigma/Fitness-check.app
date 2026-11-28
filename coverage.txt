@@ -1,0 +1,21 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\└фьшэшёЄЁрЄюЁ\PycharmProjects\Fitness-check
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.5, cov-7.1.0
+collected 3 items
+
+tests\test_data_base.py ...                                              [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.0-final-0 _______________
+
+Name                      Stmts   Miss  Cover   Missing
+-------------------------------------------------------
+src\__init__.py               0      0   100%
+src\app.py                   28     28     0%   1-38
+src\database.py              34      5    85%   22, 58-59, 73-74
+src\get_project_root.py       5      0   100%
+-------------------------------------------------------
+TOTAL                        67     33    51%
+============================== 3 passed in 0.43s ==============================
