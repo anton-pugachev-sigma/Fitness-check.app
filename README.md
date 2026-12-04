@@ -4,10 +4,10 @@
 Fitness-check.app - это веб-приложение для ведения своего личного дневника тренировок.
 
 ## Стек технологий:
-####  Язык и управление зависимостями: Python 3.13, Poetry, python_dotenv
-####  База данных: MySQL, pymysql
-####  Веб-интерфейс: Streamlit
-####  Тестирование и качество кода: Pytest, pytest-cov, black, isort, flake8, mypy
+-  **Язык и управление зависимостями:** Python 3.13, Poetry, python_dotenv
+- **База данных:** MySQL, pymysql
+- **Веб-интерфейс:** Streamlit
+- **Тестирование и качество кода:** Pytest, pytest-cov, black, isort, flake8, mypy
 
 
 ## Установка
