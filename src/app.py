@@ -1,41 +1,58 @@
-from src.database import insert_workout, select_last_seven_workout, create_connection_fitness_db
 import streamlit as st
-st.set_page_config(page_title='Fitness app', page_icon='🏋️')
-st.markdown('# Fitness app', unsafe_allow_html=True)
-connection = create_connection_fitness_db()
 
-if connection is None:
-    st.error('Ошибка БД')
-    st.stop()
-
-
-with st.form('workout_form'):
-    day = st.date_input('Дата тренировки')
-    workout_type = st.selectbox('Тип', ["Силовая", "Кардио"]),
-    weight = st.number_input("Вес", min_value=0.0)
-    repeats = st.number_input('Количество повторений', min_value=1)
-    rest_time = st.number_input('Время отдыха', min_value=0.0)
-    score = st.slider("Оценка тренировки", 1, 10)
-    submitted = st.form_submit_button('Сохранить данные')
-
-if submitted:
-    insert_success_flag = insert_workout(connection, day, workout_type, weight, repeats, rest_time, score)
-    if insert_success_flag:
-        st.toast('Ваша тренировка записана! 💪', icon='✅')
-    else:
-        st.error('Ошибка записи тренировки')
-rows = select_last_seven_workout(connection)[0]
-
-metrics_map = {"Вес (кг)": "weight", "Повторения": "repeats", "Отдых (сек)": "rest_time"}
-metric = st.selectbox('Что показать на графике?', metrics_map.values())
-
-with st.expander('📋 Подробная таблица тренировок'):
+from src.database import (
+    create_connection_fitness_db,
+    insert_workout,
+    select_last_seven_workout,
+)
 
 
-    if rows:
-        st.bar_chart(rows, x='id', y=metric)
+def create_web_interface() -> None:
+    st.set_page_config(page_title="Fitness app", page_icon="🏋️")
+    st.markdown("# Fitness app", unsafe_allow_html=True)
+    connection = create_connection_fitness_db()
 
-connection.close()
+    if connection is None:
+        st.error("Ошибка БД")
+        st.stop()
+
+    with st.form("workout_form"):
+        day = st.date_input("Дата тренировки")
+        workout_type = (st.selectbox("Тип", ["Силовая", "Кардио"]))
+        weight = st.number_input("Вес", min_value=0)
+        repeats = st.number_input("Количество повторений", min_value=1)
+        rest_time = st.number_input("Время отдыха", min_value=0)
+        score = st.slider("Оценка тренировки", 1, 10)
+        submitted = st.form_submit_button("Сохранить данные")
+
+    if submitted:
+        insert_success_flag = insert_workout(
+            connection, day, workout_type, weight, repeats, rest_time, score
+        )
+        if insert_success_flag:
+            st.toast("Ваша тренировка записана! 💪", icon="✅")
+        else:
+            st.error("Ошибка записи тренировки")
+    rows = select_last_seven_workout(connection)[0]
+
+    metrics_map = {
+        "Вес (кг)": "weight",
+        "Повторения": "repeats",
+        "Отдых (сек)": "rest_time",
+    }
+    metric = st.selectbox("Что показать на графике?", metrics_map.values())
+
+    with st.expander("📋 Подробная таблица тренировок"):
+
+        if rows:
+            st.bar_chart(rows, x="id", y=metric)
+
+    connection.close()
+
+
+if __name__ == "__main__":
+    create_web_interface()
+
 # st.write('Hello world')
 # st.markdown('# Заголовок проекта')
 # st.markdown('## Заголовок проекта2')
