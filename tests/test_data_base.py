@@ -1,10 +1,16 @@
+import datetime
+import os
+from unittest.mock import patch
+
 import pymysql
 import pytest
-import os
-import datetime
-from unittest.mock import patch
-from src.database import create_connection_fitness_db, insert_workout, select_last_seven_workout
 from dotenv import load_dotenv
+
+from src.database import (
+    create_connection_fitness_db,
+    insert_workout,
+    select_last_seven_workout,
+)
 from src.get_project_root import get_root
 
 
@@ -31,7 +37,7 @@ def create_connection():
     )
 
     with connection.cursor() as cursor:
-        cursor.execute('CREATE DATABASE IF NOT EXISTS fitness_db_test')
+        cursor.execute("CREATE DATABASE IF NOT EXISTS fitness_db_test")
         cursor.execute("USE fitness_db_test")
 
         query = """
@@ -43,37 +49,37 @@ def create_connection():
     yield connection
 
     with connection.cursor() as cursor:
-        cursor.execute('TRUNCATE TABLE workout_logs')
+        cursor.execute("TRUNCATE TABLE workout_logs")
     connection.close()
 
 
 def test_insert_workout_success(create_connection) -> None:
-    is_insert =  insert_workout(create_connection, '2026-11-21', 'Силовая', 10, 15, 120, 10)
+    is_insert = insert_workout(
+        create_connection, datetime.date(2026, 11, 21), "Силовая", 10, 15, 120, 10
+    )
 
     assert is_insert is True
     with create_connection.cursor() as cursor:
-        cursor.execute('SELECT * FROM workout_logs')
+        cursor.execute("SELECT * FROM workout_logs")
         res = cursor.fetchall()
 
-
-    assert res[0]['day'] == datetime.date(2026, 11, 21)
-    assert res[0]['workout_type'] == 'Силовая'
-
+    assert res[0]["day"] == datetime.date(2026, 11, 21)
+    assert res[0]["workout_type"] == "Силовая"
 
 
 def test_select_last_seven_workout_success(create_connection) -> None:
-    _ = insert_workout(create_connection, '2026-11-21', 'Силовая', 10, 15, 120, 10)
-    _ = insert_workout(create_connection, '2026-11-21', 'Силовая', 20, 30, 30, 10)
+    _ = insert_workout(create_connection, datetime.date(2026, 11, 21), "Силовая", 10, 15, 120, 10)
+    _ = insert_workout(create_connection, datetime.date(2026, 11, 21), "Силовая", 20, 30, 30, 10)
     query = select_last_seven_workout(create_connection)
     res = query[0]
 
     is_select = query[1]
     assert is_select is True
-    assert res[0]['weight'] == 20
-    assert res[1]['weight'] == 10
+    assert res[0]["weight"] == 20
+    assert res[1]["weight"] == 10
 
-    assert res[0]['repeats'] == 30
-    assert res[1]['repeats'] == 15
+    assert res[0]["repeats"] == 30
+    assert res[1]["repeats"] == 15
 
 
 # def update_workout_by_id(create_connection) -> None:
@@ -81,16 +87,13 @@ def test_select_last_seven_workout_success(create_connection) -> None:
 #     _ = insert_workout(create_connection, '2026-11-21', 'Силовая', 20, 30, 30, 10)
 
 
-
-    # query = select_last_seven_workout(create_connection)
-    # res = query[0]
-    #
-    # is_select = query[1]
-    # assert is_select is True
-    # assert res[0]['weight'] == 20
-    # assert res[1]['weight'] == 10
-    #
-    # assert res[0]['repeats'] == 30
-    # assert res[1]['repeats'] == 15
-
-
+# query = select_last_seven_workout(create_connection)
+# res = query[0]
+#
+# is_select = query[1]
+# assert is_select is True
+# assert res[0]['weight'] == 20
+# assert res[1]['weight'] == 10
+#
+# assert res[0]['repeats'] == 30
+# assert res[1]['repeats'] == 15

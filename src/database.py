@@ -1,6 +1,8 @@
 import os
+import datetime
 import pymysql.cursors
 from dotenv import load_dotenv
+
 from src.get_project_root import get_root
 
 roof = get_root()
@@ -27,7 +29,7 @@ def create_connection_fitness_db():
 
 def insert_workout(
     connection: pymysql.Connection,
-    day: str,
+    day: datetime.date,
     workout_type: str,
     weight: int,
     repeats: int,
