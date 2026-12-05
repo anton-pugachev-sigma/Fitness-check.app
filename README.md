@@ -40,13 +40,13 @@ poetry install
 CREATE DATABASE IF NOT EXISTS fitness_db;
 USE fitness_db;
 CREATE TABLE `workout_logs` (
+   `id` int NOT NULL AUTO_INCREMENT,
    `day` date NOT NULL,
    `workout_type` varchar(30) NOT NULL,
-   `weight` int DEFAULT NULL,
+   `weight` float DEFAULT NULL,
    `repeats` int DEFAULT NULL,
    `rest_time` int DEFAULT NULL,
    `score` tinyint DEFAULT NULL,
-   `id` int NOT NULL AUTO_INCREMENT,
    PRIMARY KEY (`id`)
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```

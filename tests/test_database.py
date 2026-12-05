@@ -55,7 +55,7 @@ def create_connection():
 
 def test_insert_workout_success(create_connection) -> None:
     is_insert = insert_workout(
-        create_connection, datetime.date(2026, 11, 21), "Силовая", 10, 15, 120, 10
+        create_connection, datetime.date(2026, 11, 21), "Силовая", 10.0, 15, 120, 10
     )
 
     assert is_insert is True
@@ -68,15 +68,19 @@ def test_insert_workout_success(create_connection) -> None:
 
 
 def test_select_last_seven_workout_success(create_connection) -> None:
-    _ = insert_workout(create_connection, datetime.date(2026, 11, 21), "Силовая", 10, 15, 120, 10)
-    _ = insert_workout(create_connection, datetime.date(2026, 11, 21), "Силовая", 20, 30, 30, 10)
+    _ = insert_workout(
+        create_connection, datetime.date(2026, 11, 21), "Силовая", 10.0, 15, 120, 10
+    )
+    _ = insert_workout(
+        create_connection, datetime.date(2026, 11, 21), "Силовая", 20.0, 30, 30, 10
+    )
     query = select_last_seven_workout(create_connection)
     res = query[0]
 
     is_select = query[1]
     assert is_select is True
-    assert res[0]["weight"] == 20
-    assert res[1]["weight"] == 10
+    assert res[0]["weight"] == 20.0
+    assert res[1]["weight"] == 10.0
 
     assert res[0]["repeats"] == 30
     assert res[1]["repeats"] == 15
