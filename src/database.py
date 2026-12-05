@@ -1,5 +1,6 @@
-import os
 import datetime
+import os
+
 import pymysql.cursors
 from dotenv import load_dotenv
 
@@ -31,7 +32,7 @@ def insert_workout(
     connection: pymysql.Connection,
     day: datetime.date,
     workout_type: str,
-    weight: int,
+    weight: float,
     repeats: int,
     rest_time: int,
     score: int,
@@ -65,17 +66,24 @@ def select_last_seven_workout(connection):
     connection.ping()
     try:
         with connection.cursor() as cursor:
-            cursor.execute("""SELECT id, workout_type, weight, repeats, rest_time
+            cursor.execute(
+                """SELECT id, day, workout_type, weight, repeats, rest_time, score
                  FROM workout_logs
                  ORDER BY id DESC
                  LIMIT 7;
-                 """)
+                 """
+            )
             rows = cursor.fetchall()
             return rows, True
     except pymysql.MySQLError:
         return False
 
 
+# row = select_last_seven_workout(connection=create_connection_fitness_db())[0]
+# print(type(row))
+# print(row)
+# for r in row:
+#     print(r)
 # def update_workout_by_id(connection):
 #     try:
 #         with connection.cursor() as cursor:
