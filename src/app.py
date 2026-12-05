@@ -18,8 +18,8 @@ def create_web_interface() -> None:
 
     with st.form("workout_form"):
         day = st.date_input("Дата тренировки")
-        workout_type = (st.selectbox("Тип", ["Силовая", "Кардио"]))
-        weight = st.number_input("Вес", min_value=0)
+        workout_type = st.selectbox("Тип", ["Силовая", "Кардио"])
+        weight = st.number_input("Вес", min_value=0.0)
         repeats = st.number_input("Количество повторений", min_value=1)
         rest_time = st.number_input("Время отдыха", min_value=0)
         score = st.slider("Оценка тренировки", 1, 10)
