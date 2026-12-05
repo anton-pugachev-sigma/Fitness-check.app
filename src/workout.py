@@ -5,6 +5,15 @@ from abc import ABC, abstractmethod
 class Workout(ABC):
     """Класс-шаблон для тренировок"""
 
+    def __init__(
+        self, id: int, day: datetime.date, workout_type: str, rest_time: int, score: int
+    ) -> None:
+        self.id = id
+        self.day = day
+        self.workout_type = workout_type
+        self.rest_time = rest_time
+        self.score = score
+
     @abstractmethod
     def calculate_next_weight(self) -> float:
         pass
@@ -21,6 +30,41 @@ class StrengthWorkout(Workout):
     rest_time: int
     score: int
 
+    def validate_data(
+        self,
+        id: int,
+        day: datetime.date,
+        workout_type: str,
+        weight: float,
+        repeats: int,
+        rest_time: int,
+        score: int,
+    ) -> None:
+
+        if id < 1:
+            raise ValueError("Номер тренировки является натуральным числом!")
+
+        if day > datetime.date.today():
+            raise ValueError("Дата не может быть больше текущей!")
+
+        if not isinstance(workout_type, str):
+            raise TypeError("Тренировка это строка!")
+
+        if weight < 0.0:
+            raise ValueError("Вес не может быть отрицательным!")
+
+        elif weight > 1000:
+            raise ValueError("Человек не может поднять больше 1000 кг!")
+
+        if repeats <= 0:
+            raise ValueError("Повторения всегда положительные!")
+
+        if rest_time < 0:
+            raise ValueError("Время отдыха не может быть отрицательным!")
+
+        if not 1 <= score <= 10:
+            raise ValueError("Оценка тренировки только в диапазоне от 1 до 10!")
+
     def __init__(
         self,
         id: int,
@@ -30,14 +74,11 @@ class StrengthWorkout(Workout):
         repeats: int,
         rest_time: int,
         score: int,
-    ):
-        self.id = id
-        self.day = day
-        self.workout_type = workout_type
+    ) -> None:
+        self.validate_data(id, day, workout_type, weight, repeats, rest_time, score)
+        super().__init__(id, day, workout_type, rest_time, score)
         self.weight = weight
         self.repeats = repeats
-        self.rest_time = rest_time
-        self.score = score
 
     def calculate_next_weight(self) -> float:
         repeats = self.repeats
