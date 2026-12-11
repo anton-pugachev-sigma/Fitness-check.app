@@ -17,9 +17,12 @@ git clone https://github.com/anton-pugachev-sigma/Fitness-check.app
 ```
 
 #### Установите poetry:
+* **Вариант 1 (быстрый):**
 ```bash
 pip install poetry
 ```
+* **Вариант 2 (рекомендуемый):** установите изолированно по [инструкции с официального сайта](https://python-poetry.org).
+
 
 #### Установите все зависимости:
 ```bash
@@ -88,14 +91,16 @@ poetry run mypy .
 ## Документация
 #### В пакете src содержатся модули:
 
-```app.py``` - содержит функцию для активации веб-интерфейса приложения
-
-```database.py``` - содержит функции для работы с базой данных
-
-```get_project_root.py``` - содержит функцию для получения корня проекта
+| Модуль                    | Назначение                                                       |
+|:--------------------------|:-----------------------------------------------------------------|
+| **`app.py`**              | Активация веб-интерфейса приложения                              |
+| **`database.py`**         | Работа с базой данных                                            |
+| **`get_project_root.py`** | Определение корня проекта                                        |
+| **`workout.py`**          | ООП-модели тренировок, валидация данных и расчёт следующего веса |
 
 #### Примеры использования database.py (работы с базой данных)
 ```python
+import datetime
 from src.database import (
     insert_workout,
     select_last_seven_workout,
@@ -105,7 +110,7 @@ from src.database import (
 connection = create_connection_fitness_db() # создаём соединение с базой данных
 
 is_insert = insert_workout(
-        connection, "2026-11-21", "Силовая", 10, 15, 120, 10
+        connection, datetime.date(2026, 11, 21), "Силовая", 10.0, 15, 120, 10
     ) # вставляем данные о тренировке
 
 seven_last_workout = select_last_seven_workout(connection)[0]
@@ -114,6 +119,37 @@ for workout in seven_last_workout:
     print(workout) # выводим данные о последних 7 тренировках
     
 connection.close() # закрываем соединение с бд
+```
+
+#### Примеры использования workout.py (работы с тренировками)
+```python
+import datetime
+from src.workout import StrengthWorkout
+strength_workout = StrengthWorkout(
+                id=1,
+                day=datetime.date(2026, 12, 5),
+                workout_type="Силовая",
+                weight=80.0,
+                repeats=2,
+                rest_time=50, 
+                score=3,
+            ) #  создаём валидную силовую тренировку
+
+next_weight = strength_workout.calculate_next_weight() # вычисляем рекомендуемый вес для следующей тренировки, в нашем случае 77.5
+
+#Пример обработки невалидных данных
+try:
+    invalid_workout = StrengthWorkout(
+        id=5,
+        day=datetime.date(2026, 12, 5),
+        workout_type="Силовая",
+        weight=100000000.0,
+        repeats=2,
+        rest_time=50,
+        score=3,
+    )
+except ValueError as err:
+    print(f'ошибка валидации: {err}') 
 ```
 
 #### Примеры использования app.py (веб-интерфейса):
