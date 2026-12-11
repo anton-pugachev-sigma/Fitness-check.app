@@ -1,3 +1,4 @@
+import pymysql.cursors
 import streamlit as st
 
 from src.database import (
@@ -5,6 +6,7 @@ from src.database import (
     insert_workout,
     select_last_seven_workout,
 )
+from src.workout import StrengthWorkout
 
 
 def create_web_interface() -> None:
@@ -26,14 +28,38 @@ def create_web_interface() -> None:
         submitted = st.form_submit_button("Сохранить данные")
 
     if submitted:
-        insert_success_flag = insert_workout(
-            connection, day, workout_type, weight, repeats, rest_time, score
-        )
-        if insert_success_flag:
-            st.toast("Ваша тренировка записана! 💪", icon="✅")
-        else:
-            st.error("Ошибка записи тренировки")
-    rows = select_last_seven_workout(connection)[0]
+        try:
+            StrengthWorkout(
+                id=1,
+                day=day,
+                workout_type=workout_type,
+                weight=weight,
+                repeats=repeats,
+                rest_time=rest_time,
+                score=score,
+            )
+            insert_success_flag = insert_workout(
+                connection, day, workout_type, weight, repeats, rest_time, score
+            )
+            if insert_success_flag:
+                st.toast("Ваша тренировка записана! 💪", icon="✅")
+            else:
+                st.error("Ошибка БД")
+        except (ValueError, TypeError) as err:
+            st.error(str(err))
+
+    try:
+        rows = select_last_seven_workout(connection)[0]
+    except pymysql.MySQLError:
+        st.error("Произошла ошибка при работе с Базой данных")
+        rows = None
+
+    if rows:
+        workout = StrengthWorkout(**rows[0])
+        next_weight = workout.calculate_next_weight()
+        st.info(f"Рекомендуемый вес для следующей тренировки: {next_weight}")
+    else:
+        st.info("Добавьте первую тренировку для расчёта рекомендаций")
 
     metrics_map = {
         "Вес (кг)": "weight",
@@ -42,7 +68,7 @@ def create_web_interface() -> None:
     }
     metric = st.selectbox("Что показать на графике?", metrics_map.values())
 
-    with st.expander("📋 Подробная таблица тренировок"):
+    with st.expander("📋 График прогресса (последние 7 тренировок)"):
 
         if rows:
             st.bar_chart(rows, x="id", y=metric)
@@ -52,13 +78,3 @@ def create_web_interface() -> None:
 
 if __name__ == "__main__":
     create_web_interface()
-
-# st.write('Hello world')
-# st.markdown('# Заголовок проекта')
-# st.markdown('## Заголовок проекта2')
-# st.markdown('#### Заголовок проекта3')
-#
-# with st.form('workout_form'):
-#     st.date_input()
-#
-#     st.form_sumbit_button('Сохранить данные')
