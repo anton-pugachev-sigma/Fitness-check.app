@@ -32,3 +32,8 @@ lint = [
 
 [tool.isort]
 profile='black'
+
+[tool.coverage.run]
+omit = [
+    "src/app.py",
+]
