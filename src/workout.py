@@ -58,6 +58,8 @@ class StrengthWorkout(Workout):
 
         if repeats <= 0:
             raise ValueError("Повторения всегда положительные!")
+        if repeats > 1000:
+            raise ValueError('Человек не может сделать больше 1000 повторений!')
 
         if rest_time < 0:
             raise ValueError("Время отдыха не может быть отрицательным!")

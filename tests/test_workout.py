@@ -38,6 +38,15 @@ def test_strength_workout_calculate_negative_weight_returns_zero(workouts) -> No
         },
         {
             "id": 1,
+            "day": datetime.date(2026, 12, 5),
+            "workout_type": "Силовая",
+            "weight": 0.0,
+            "repeats": 10000000,
+            "rest_time": 1,
+            "score": 1,
+        },
+        {
+            "id": 1,
             "day": datetime.date(4000, 12, 5),
             "workout_type": "Силовая",
             "weight": 0.0,
